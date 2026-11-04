@@ -1,0 +1,33 @@
+# ==============================================================================
+# FLASHCARD ENGLISH - GIT IGNORE CONFIGURATION
+# ==============================================================================
+
+# Environment & Secrets (Không lưu biến môi trường và khóa bí mật)
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.cert
+*.p12
+credentials.properties
+
+# Maven & Build outputs
+target/
+tomcat.*/
+*.class
+*.war
+*.jar
+
+# IDE & Editor configs
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
