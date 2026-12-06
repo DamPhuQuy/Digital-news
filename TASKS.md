@@ -27,7 +27,8 @@ Mỗi người viết Servlet, BO, DAO và JSP cho phần mình. Mỗi đầu vi
 
 ### TV2 · Phóng viên và dữ liệu
 
-- [ ] **B1 — Dữ liệu mẫu.** Viết schema.sql, seed.sql và Article.java, ArticleStatus.java. Phối hợp TV3 để tạo mật khẩu mẫu đúng định dạng hash. Chuẩn bị 1 admin, 2 phóng viên, 3 chuyên mục, ít nhất 12 bài đã đăng và mẫu ở mỗi trạng thái còn lại.
+- [x] **B1 — Dữ liệu mẫu.** Viết schema.sql, seed.sql 
+- [ ] - Article.java, ArticleStatus.java. Phối hợp TV3 để tạo mật khẩu mẫu đúng định dạng hash. Chuẩn bị 1 admin, 2 phóng viên, 3 chuyên mục, ít nhất 12 bài đã đăng và mẫu ở mỗi trạng thái còn lại.
 - [ ] **B2 — Bài của tôi.** Liệt kê bài theo ID người đăng nhập. Hiện trạng thái, lý do trả bài và thao tác hợp lệ. Đảm bảo hai phóng viên nhìn thấy danh sách riêng.
 - [ ] **B3 — Soạn bài.** Dùng một form cho cả tạo và sửa. Nhập tiêu đề, chuyên mục, tóm tắt, URL ảnh tùy chọn và nội dung văn bản. Kiểm tra trường bắt buộc và độ dài trong BO. Khi lỗi, giữ dữ liệu đã nhập. Bài mới luôn là DRAFT.
 - [ ] **B4 — Sửa và xóa.** Chỉ cho tác giả thao tác với DRAFT hoặc REJECTED. Sửa bài bị trả vẫn giữ lý do đến lúc gửi lại. Xác nhận trước khi xóa. Thử đổi ID trên URL và trong form sang bài của người khác.
