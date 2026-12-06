@@ -16,12 +16,12 @@ Mỗi người viết Servlet, BO, DAO và JSP cho phần mình. Mỗi đầu vi
 
 ### TV1 · Đọc báo và chuyên mục
 
-- [ ] **A1 — Khởi tạo ứng dụng.** Tạo Maven WAR, cấu hình Servlet, JSTL, MySQL Connector/J, UTF-8, DBConnection.getConnection() và trang mặc định /home. Ghi cách chạy Tomcat, nhập SQL, đặt thông tin DB trong README. Kiểm tra bằng một truy vấn đơn giản.
-- [ ] **A2 — Chuyên mục dùng chung.** Viết Category, CategoryDAO, CategoryBO. Bàn giao CategoryBO.findAll() trả List<Category> cho TV2. Làm header, footer, CSS và menu chuyên mục. Dùng context path cho link và form.
-- [ ] **A3 — Trang chủ.** Hiển thị ảnh nếu có, tiêu đề, tóm tắt và ngày đăng. Chỉ lấy PUBLISHED, sắp xếp published_at DESC, id DESC. Có thể dùng bài đầu làm tin nổi bật mà không thêm cột dữ liệu.
-- [ ] **A4 — Lọc, tìm và phân trang.** Dùng lại trang chủ. Tìm theo tiêu đề, kết hợp chuyên mục, 10 bài/trang. Giữ q và categoryId khi chuyển trang. Hiển thị thông báo khi rỗng. Dùng cùng điều kiện cho truy vấn đếm và truy vấn lấy danh sách.
-- [ ] **A5 — Chi tiết bài.** JOIN lấy tên tác giả và chuyên mục. Hiển thị nội dung giữ xuống dòng. Trả 404 khi bài không tồn tại hoặc chưa xuất bản, kể cả khi nhập trực tiếp ID.
-- [ ] **A6 — Quản lý chuyên mục.** Admin thêm, đổi tên và xóa chuyên mục trống trên một trang. Báo lỗi nếu tên trống, trùng hoặc chuyên mục còn bài. Không xóa dây chuyền bài báo.
+- [x] **A1 — Khởi tạo ứng dụng.** Tạo Maven WAR, cấu hình Servlet, JSTL, MySQL Connector/J, UTF-8, DBConnection.getConnection() và trang mặc định /home. Ghi cách chạy Tomcat, nhập SQL, đặt thông tin DB trong README. Kiểm tra bằng một truy vấn đơn giản.
+- [x] **A2 — Chuyên mục dùng chung.** Viết Category, CategoryDAO, CategoryBO. Bàn giao CategoryBO.findAll() trả List<Category> cho TV2. Làm header, footer, CSS và menu chuyên mục. Dùng context path cho link và form.
+- [x] **A3 — Trang chủ.** Hiển thị ảnh nếu có, tiêu đề, tóm tắt và ngày đăng. Chỉ lấy PUBLISHED, sắp xếp published_at DESC, id DESC. Có thể dùng bài đầu làm tin nổi bật mà không thêm cột dữ liệu.
+- [x] **A4 — Lọc, tìm và phân trang.** Dùng lại trang chủ. Tìm theo tiêu đề, kết hợp chuyên mục, 10 bài/trang. Giữ q và categoryId khi chuyển trang. Hiển thị thông báo khi rỗng. Dùng cùng điều kiện cho truy vấn đếm và truy vấn lấy danh sách.
+- [x] **A5 — Chi tiết bài.** JOIN lấy tên tác giả và chuyên mục. Hiển thị nội dung giữ xuống dòng. Trả 404 khi bài không tồn tại hoặc chưa xuất bản, kể cả khi nhập trực tiếp ID.
+- [x] **A6 — Quản lý chuyên mục.** Admin thêm, đổi tên và xóa chuyên mục trống trên một trang. Báo lỗi nếu tên trống, trùng hoặc chuyên mục còn bài. Không xóa dây chuyền bài báo.
 
 **File chính** · HomeServlet, ArticleDetailServlet, CategoryServlet, PublicArticleBO/DAO, CategoryBO/DAO, Category.java, public/home.jsp, public/detail.jsp, admin/categories.jsp, common/header.jsp, common/footer.jsp, assets/style.css.
 
@@ -148,7 +148,7 @@ Buổi đầu chốt tên trường, API dùng chung và merge phần khung sớ
 
 ## 6. Checklist nghiệm thu chung
 
-- [ ] Khách xem được tin mới, lọc và tìm tiếng Việt. Chuyển trang vẫn giữ bộ lọc.
+- [x] Khách xem được tin mới, lọc và tìm tiếng Việt. Chuyển trang vẫn giữ bộ lọc.
 - [ ] Phóng viên A tạo nháp và gửi. Khách không xem được qua ID. Phóng viên B không sửa, xóa hoặc gửi được bài của A.
 - [ ] Admin trả bài. A nhìn thấy lý do, sửa và gửi lại. Admin duyệt. Bài xuất hiện đúng chuyên mục, có tên tác giả và thời gian đăng.
 - [ ] Admin gỡ bài. Link cũ trả 404. A sửa và gửi lại được.
