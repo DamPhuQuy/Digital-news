@@ -1,8 +1,7 @@
 package vn.news.model.bean;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Date;
+import vn.news.util.ImageUrl;
 
 public class PublishedArticle {
     private long id;
@@ -31,16 +30,6 @@ public class PublishedArticle {
     public String getImageUrl() { return imageUrl; }
 
     public void setImageUrl(String value) {
-        imageUrl = null;
-        if (value == null || value.isBlank()) return;
-        try {
-            URI uri = new URI(value);
-            if (("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
-                    && uri.getHost() != null && uri.getRawUserInfo() == null && uri.getPort() <= 65535) {
-                imageUrl = value;
-            }
-        } catch (URISyntaxException ignored) {
-            // Omit invalid image URLs from public pages.
-        }
+        imageUrl = ImageUrl.isValid(value) ? value : null;
     }
 }

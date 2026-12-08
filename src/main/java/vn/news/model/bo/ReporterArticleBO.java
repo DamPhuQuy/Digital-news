@@ -1,6 +1,5 @@
 package vn.news.model.bo;
 
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -9,6 +8,7 @@ import java.util.Objects;
 import vn.news.model.bean.Article;
 import vn.news.model.dao.ReporterArticleDAO;
 import vn.news.util.DBConnection;
+import vn.news.util.ImageUrl;
 
 public class ReporterArticleBO {
     private static final int MYSQL_MISSING_FOREIGN_KEY = 1452;
@@ -114,7 +114,9 @@ public class ReporterArticleBO {
             throw new IllegalArgumentException("Nội dung vượt quá giới hạn 65.535 byte UTF-8.");
         }
         requireLength(imageUrl, 2048, "URL ảnh");
-        if (!imageUrl.isEmpty()) validateImageUrl(imageUrl);
+        if (!imageUrl.isEmpty() && !ImageUrl.isValid(imageUrl)) {
+            throw new IllegalArgumentException("URL ảnh phải là địa chỉ HTTP hoặc HTTPS hợp lệ.");
+        }
 
         article.setTitle(title);
         article.setSummary(summary);
@@ -126,17 +128,6 @@ public class ReporterArticleBO {
         if (value.codePointCount(0, value.length()) > max) {
             throw new IllegalArgumentException(label + " không được dài quá " + max + " ký tự.");
         }
-    }
-
-    private static void validateImageUrl(String value) {
-        try {
-            URI uri = URI.create(value);
-            if (("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
-                    && uri.getHost() != null && uri.getRawUserInfo() == null && uri.getPort() <= 65535) return;
-        } catch (IllegalArgumentException ignored) {
-            // Use the same message for malformed and unsupported URLs.
-        }
-        throw new IllegalArgumentException("URL ảnh phải là địa chỉ HTTP hoặc HTTPS hợp lệ.");
     }
 
     private static String strip(String value) {
