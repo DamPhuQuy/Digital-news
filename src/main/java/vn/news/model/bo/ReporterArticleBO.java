@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 import vn.news.model.bean.Article;
-import vn.news.model.bean.ArticleStatus;
 import vn.news.model.dao.ReporterArticleDAO;
 import vn.news.util.DBConnection;
 
@@ -37,7 +36,7 @@ public class ReporterArticleBO {
                 validateFields(article);
                 requireCategory(db, article.getCategoryId());
                 if (current == null) {
-                    articles.insert(db, authorId, article, ArticleStatus.DRAFT);
+                    articles.insert(db, authorId, article);
                 } else if (contentChanged(current, article)
                         && !articles.update(db, authorId, article, current.getStatus())) {
                     throw new StateConflictException();
@@ -68,7 +67,7 @@ public class ReporterArticleBO {
                 // The content validated here cannot change before the state transition.
                 Article article = requireEditable(db, authorId, id, true);
                 validateFields(article);
-                if (!articles.changeStatus(db, authorId, id, article.getStatus(), ArticleStatus.PENDING)) {
+                if (!articles.submit(db, authorId, id, article.getStatus())) {
                     throw new StateConflictException();
                 }
                 db.commit();

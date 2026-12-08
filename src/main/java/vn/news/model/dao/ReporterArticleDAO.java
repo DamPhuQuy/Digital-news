@@ -57,13 +57,12 @@ public class ReporterArticleDAO {
         }
     }
 
-    public void insert(Connection db, long authorId, Article article, ArticleStatus status) throws SQLException {
-        String sql = "INSERT INTO articles (category_id, title, summary, content, image_url, author_id, status) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+    public void insert(Connection db, long authorId, Article article) throws SQLException {
+        String sql = "INSERT INTO articles (category_id, title, summary, content, image_url, author_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = db.prepareStatement(sql)) {
             bindContent(statement, article);
             statement.setLong(6, authorId);
-            statement.setString(7, status.name());
             statement.executeUpdate();
         }
     }
@@ -85,12 +84,11 @@ public class ReporterArticleDAO {
         }
     }
 
-    public boolean changeStatus(Connection db, long authorId, long id, ArticleStatus expected, ArticleStatus next)
-            throws SQLException {
-        String sql = "UPDATE articles SET status = ?, rejection_reason = NULL, published_at = NULL" + OWNED_IN_STATE;
+    public boolean submit(Connection db, long authorId, long id, ArticleStatus expected) throws SQLException {
+        String sql = "UPDATE articles SET status = 'PENDING', rejection_reason = NULL, published_at = NULL"
+                + OWNED_IN_STATE;
         try (PreparedStatement statement = db.prepareStatement(sql)) {
-            statement.setString(1, next.name());
-            bindOwnedInState(statement, 2, authorId, id, expected);
+            bindOwnedInState(statement, 1, authorId, id, expected);
             return statement.executeUpdate() == 1;
         }
     }
