@@ -1,3 +1,6 @@
 /target/
 /.taste-skill/
 /.env
+/.env.*
+!/.env.example
+/news-db-backup.sql
