@@ -7,6 +7,9 @@
 
 # Environment variables
 /.env
+/.env.*
+!/.env.example
+/news-db-backup.sql
 
 # Local tools
-/.taste-skill/  
+/.taste-skill/

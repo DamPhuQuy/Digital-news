@@ -1,0 +1,26 @@
+# Only the Maven project and its build inputs enter the context.
+**
+!pom.xml
+!src/
+!src/**
+
+**/.git
+**/.env*
+**/target
+**/.settings
+**/.idea
+**/.vscode
+**/.project
+**/.classpath
+**/*.iml
+**/*.log
+**/*.zip
+**/*.tmp
+**/*.bak
+**/*.backup
+**/*~
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
