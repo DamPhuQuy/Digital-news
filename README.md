@@ -140,9 +140,9 @@ Mở [trang đăng nhập](http://localhost:8080/news/login). Các mật khẩu 
 
 | Email | Mật khẩu demo | Vai trò |
 |---|---|---|
-| `admin@news.test` | `DemoAdmin2026!` | ADMIN |
-| `reporter1@news.test` | `DemoReporter1!` | REPORTER |
-| `reporter2@news.test` | `DemoReporter2!` | REPORTER |
+| `admin@news.test` | `NewsAdmin2026!` | ADMIN |
+| `reporter1@news.test` | `NewsReporter1!` | REPORTER |
+| `reporter2@news.test` | `NewsReporter2!` | REPORTER |
 
 1. Đăng nhập bằng tài khoản admin. Ở **Chờ duyệt**, mở một bài để xem toàn văn. Thử **Trả bài** với lý do ở một bài và **Duyệt và đăng** ở bài còn lại.
 2. Mở **Bài đã đăng**, xem lại bài vừa duyệt rồi **Gỡ bài** với lý do. Bài biến mất khỏi trang chủ và kết quả tìm kiếm. URL chi tiết cũ trả HTTP 404.
