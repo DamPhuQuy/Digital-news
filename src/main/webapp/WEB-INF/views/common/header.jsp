@@ -12,9 +12,28 @@
 <header class="masthead">
   <div class="container masthead-inner">
     <a class="brand" href="<c:url value='/home'/>">Báo điện tử</a>
-    <c:if test="${sessionScope.currentUser.role eq 'ADMIN'}">
-      <a href="<c:url value='/admin/categories'/>">Quản lý chuyên mục</a>
-    </c:if>
+    <div class="masthead-actions">
+      <c:choose>
+        <c:when test="${empty sessionScope.currentUser}">
+          <a href="<c:url value='/login'/>">Đăng nhập</a>
+        </c:when>
+        <c:otherwise>
+          <c:choose>
+            <c:when test="${sessionScope.currentUser.role eq 'ADMIN'}">
+              <a href="<c:url value='/admin/reviews'/>">Duyệt bài</a>
+              <a href="<c:url value='/admin/categories'/>">Quản lý chuyên mục</a>
+            </c:when>
+            <c:otherwise>
+              <a href="<c:url value='/reporter/articles'/>">Bài của tôi</a>
+            </c:otherwise>
+          </c:choose>
+          <form action="<c:url value='/logout'/>" method="post">
+            <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>">
+            <button type="submit">Đăng xuất</button>
+          </form>
+        </c:otherwise>
+      </c:choose>
+    </div>
   </div>
   <nav aria-label="Chuyên mục"><div class="container links">
     <a href="<c:url value='/home'/>">Trang chủ</a>

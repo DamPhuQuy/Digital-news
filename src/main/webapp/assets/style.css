@@ -19,6 +19,7 @@ a:hover { text-decoration: underline; }
 .skip-link:focus { top: 0; }
 .masthead { border-top: .35rem solid var(--accent); background: white; }
 .masthead-inner, .site-footer .container { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.masthead-actions { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; padding-bottom: .65rem; }
 .brand, h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; line-height: 1.15; }
 .brand { font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: bold; color: var(--ink); padding-block: 1rem; text-decoration: none; }
 .masthead nav { border-block: 1px solid var(--rule); }
@@ -52,3 +53,5 @@ button:hover, .button:hover { background: #314f5b; }
 .category-editor button { justify-self: start; }
 .categories-admin ul { list-style: none; padding: 0; max-width: 34rem; }
 .categories-admin li form { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--rule); padding-block: .65rem; }
+.editor-form { display: grid; gap: .6rem; max-width: 34rem; }
+.editor-form button { justify-self: start; }

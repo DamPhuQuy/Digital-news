@@ -1,38 +1,17 @@
 package vn.news.controller;
 
-import jakarta.el.ELProcessor;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.UUID;
 import vn.news.model.bo.CategoryBO;
 
 @WebServlet("/admin/categories/*")
 public class CategoryServlet extends HttpServlet {
     private final CategoryBO categories = new CategoryBO();
-
-    @Override
-    protected void service(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
-        Object user = session == null ? null : session.getAttribute("currentUser");
-        if (user == null) {
-            res.sendRedirect(req.getContextPath() + "/login");
-            return;
-        }
-        ELProcessor el = new ELProcessor();
-        el.defineBean("user", user);
-        if (!"ADMIN".equals(el.getValue("user.role", String.class))) {
-            res.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return;
-        }
-        res.setHeader("Cache-Control", "no-store");
-        super.service(req, res);
-    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
@@ -58,11 +37,6 @@ public class CategoryServlet extends HttpServlet {
         boolean save = "/save".equals(path);
         if (!save && !"/delete".equals(path)) {
             res.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-        Object token = req.getSession(false).getAttribute("csrfToken");
-        if (!(token instanceof String expected) || expected.isEmpty() || !expected.equals(req.getParameter("csrfToken"))) {
-            res.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
         try {
@@ -101,12 +75,6 @@ public class CategoryServlet extends HttpServlet {
             req.setAttribute("categories", categories.findAll());
         } catch (SQLException ex) {
             throw new ServletException("Không thể tải danh sách chuyên mục.", ex);
-        }
-        HttpSession session = req.getSession(false);
-        synchronized (session) {
-            if (session.getAttribute("csrfToken") == null) {
-                session.setAttribute("csrfToken", UUID.randomUUID().toString());
-            }
         }
         req.getRequestDispatcher("/WEB-INF/views/admin/categories.jsp").forward(req, res);
     }
