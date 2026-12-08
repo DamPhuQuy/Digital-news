@@ -1,0 +1,63 @@
+.reporter .reporter-heading,
+.reporter .reporter-actions,
+.reporter .reporter-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+}
+
+.reporter .reporter-heading {
+  justify-content: space-between;
+  margin-bottom: 1.3rem;
+}
+
+.reporter .reporter-heading h1 { margin: 0; }
+.reporter .reporter-heading .button { text-decoration: none; }
+.reporter .reporter-card h2 { margin-top: .6rem; }
+
+.reporter .reporter-status {
+  border-radius: 1rem;
+  font-size: .86rem;
+  font-weight: 700;
+  padding: .13rem .7rem;
+}
+
+.reporter .status-DRAFT { background: #e7ecef; color: #354d5c; }
+.reporter .status-PENDING { background: #f8edce; color: #624505; }
+.reporter .status-PUBLISHED { background: #e0eee1; color: #245034; }
+.reporter .status-REJECTED { background: #fbeae4; color: #752e21; }
+
+.reporter .reporter-notice,
+.reporter .reporter-reason {
+  border-left: .25rem solid;
+  padding: .6rem .95rem;
+  max-width: 70ch;
+}
+
+.reporter .reporter-notice { background: #e0eee1; color: #245034; }
+.reporter .reporter-reason { background: #fbeae4; color: #752e21; white-space: pre-wrap; }
+.reporter .reporter-delete { margin-top: .5rem; }
+.reporter .reporter-delete summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.reporter .reporter-delete button { background: var(--accent); border-color: var(--accent); }
+
+.reporter .reporter-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .35rem;
+  max-width: 46rem;
+}
+
+.reporter .reporter-form label { margin-top: .75rem; }
+.reporter .reporter-form .meta { font-weight: 400; }
+.reporter .reporter-form textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #819197;
+  border-radius: .3rem;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  padding: .45rem .75rem;
+}
+.reporter .reporter-form .reporter-actions { margin-top: 1rem; }
