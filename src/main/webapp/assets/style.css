@@ -55,3 +55,11 @@ button:hover, .button:hover { background: #314f5b; }
 .categories-admin li form { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--rule); padding-block: .65rem; }
 .editor-form { display: grid; gap: .6rem; max-width: 34rem; }
 .editor-form button { justify-self: start; }
+.editor-form textarea { font: inherit; color: var(--ink); padding: .45rem .75rem; border: 1px solid #819197; border-radius: .3rem; resize: vertical; }
+.review-tabs { display: flex; gap: .5rem 1.3rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.review-tabs a[aria-current="page"] { font-weight: 700; color: var(--ink); }
+.review-list { list-style: none; padding: 0; max-width: 48rem; }
+.review-list li { padding-block: .85rem; border-top: 1px solid var(--rule); }
+.review-list .meta { margin: 0; }
+.review-actions { display: grid; gap: 1rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.review-actions h2, .review-actions .error { margin: 0; }
