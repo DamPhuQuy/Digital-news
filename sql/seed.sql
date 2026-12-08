@@ -3,9 +3,9 @@ SET NAMES utf8mb4;
 
 -- 1. USERS (1 ADMIN, 2 REPORTER)
 INSERT INTO users (id, display_name, email, password_hash, role) VALUES
-(1, 'Quản trị viên', 'admin@news.test', '$2a$12$AbqnOUGOl4WxleYMtZGq2.0Bsfmr3Y34jl9VEE0Mvuf23cib.qzZe', 'ADMIN'),
-(2, 'Nguyễn Văn Minh', 'reporter1@news.test', '$2a$12$M3v14A56Nh9RtYuy8nLCG.rhdnMVbliKWBsCDTOyw6uyhpg3jdHrC', 'REPORTER'),
-(3, 'Trần Thị Linh', 'reporter2@news.test', '$2a$12$Ao6J1HyEWRy9eo9vQDLmOu8PwrVnrUbQldvrPoFDyTJNnGqwNnkbi', 'REPORTER');
+(1, 'Quản trị viên', 'admin@news.test', '$2a$12$vbEyhJqgOBlCaoweZKhFOeF706Pkt04vc9.4zC4SeYguw4tUtVwma', 'ADMIN'),
+(2, 'Nguyễn Văn Minh', 'reporter1@news.test', '$2a$12$Y03BaYIe0Zs99..YVTEJBuNQCZ.abxA6BTS9AlE60U01wI0KjxBAK', 'REPORTER'),
+(3, 'Trần Thị Linh', 'reporter2@news.test', '$2a$12$zW5ymHdUrxBOIL9aZ37aCeBYtARvbRL8itW1OCSQ/RpoIZg.lNCmC', 'REPORTER');
 
 -- 2. CATEGORIES
 INSERT INTO categories (id, name) VALUES
