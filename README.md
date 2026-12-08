@@ -60,7 +60,9 @@ docker compose down
 
 MySQL chỉ báo `healthy` sau khi `news_app` đăng nhập qua TCP và truy vấn được bảng `categories`. Compose khởi động `web` sau khi điều kiện này đạt. Hai container giao tiếp qua mạng bridge riêng của dự án. Khi thay đổi Java, JSP hoặc CSS, chạy lại lệnh `up` có `--build` để đóng gói WAR mới.
 
-Volume `digital-news_mysql-data` lưu dữ liệu tại `/var/lib/mysql`. Khi volume mới được khởi tạo, MySQL lần lượt chạy `schema.sql`, `seed.sql` và `docker-grants.sql`. Dữ liệu seed chỉ dành cho development. Khi volume đã có dữ liệu, Compose tái sử dụng dữ liệu và MySQL bỏ qua các file init. Sửa biến mật khẩu trong `.env` chỉ cập nhật cấu hình container. Để đổi mật khẩu trên volume đang dùng, thực hiện `ALTER USER` trong MySQL và cập nhật `.env` tương ứng trước khi dựng lại container.
+Volume `digital-news_mysql-data` lưu dữ liệu tại `/var/lib/mysql`. Khi khởi tạo volume mới, image MySQL dùng `MYSQL_DATABASE`, `MYSQL_USER` và `MYSQL_PASSWORD` để tạo `news_db` và tài khoản `news_app`. Image cấp `ALL PRIVILEGES` trong phạm vi `news_db`, không kèm quyền cấp lại. MySQL sử dụng collation `utf8mb4_unicode_ci` theo schema và lần lượt nạp `schema.sql`, `seed.sql`. Dữ liệu seed chỉ dành cho development.
+
+Với volume đã có dữ liệu, MySQL giữ nguyên dữ liệu, tài khoản và quyền hiện tại. Các biến khởi tạo và file SQL chỉ áp dụng cho volume mới. Để đổi mật khẩu trên volume đang dùng, thực hiện `ALTER USER` trong MySQL và cập nhật `.env` tương ứng trước khi dựng lại container.
 
 **Cảnh báo** `docker compose down` giữ dữ liệu. Tùy chọn `--volumes` (hoặc `-v`) xóa volume MySQL của dự án và làm mất dữ liệu trong volume đó.
 
@@ -133,7 +135,7 @@ Nếu dùng MySQL84 ở cổng `3307`, thêm `--host=127.0.0.1 --port=3307` khi 
 
 ## Bàn giao cho TV2 và TV3
 
-- DAO lấy kết nối từ `vn.news.util.DBConnection.getConnection()` và đóng bằng `try-with-resources`. Docker cấp quyền ghi trên `news_db.articles` qua `sql/docker-grants.sql`. Khi ghép phần viết và duyệt bài trên MySQL cài trực tiếp, cấp thêm quyền `INSERT`, `UPDATE`, `DELETE` trên bảng này cho tài khoản ứng dụng local.
+- DAO lấy kết nối từ `vn.news.util.DBConnection.getConnection()` và đóng bằng `try-with-resources`. Khi ghép phần viết và duyệt bài trên MySQL cài trực tiếp, cấp thêm quyền `INSERT`, `UPDATE`, `DELETE` trên `news_db.articles` cho tài khoản ứng dụng local.
 - `new vn.news.model.bo.CategoryBO().findAll()` trả `List<Category>`. Đặt danh sách vào request attribute `categories` trước khi dùng `WEB-INF/views/common/header.jsp`. Dùng cùng danh sách cho menu và ô chọn chuyên mục. Đặt `pageTitle` nếu muốn đổi tiêu đề tab.
 - `/admin/categories` đọc `currentUser.role` từ session. TV3 cung cấp `/login`, lưu `currentUser` sau khi xác thực và hủy session khi đăng xuất. Form quản lý gửi `csrfToken` trùng với token trong session. Không có đường đăng nhập tắt trong phần TV1.
 - Seed có `admin@news.test` (ADMIN), `reporter1@news.test` và `reporter2@news.test` (REPORTER). Đây là tài khoản demo cục bộ. Seed chỉ ghi hash BCrypt, không cung cấp mật khẩu rõ. TV2 và TV3 cần thống nhất mật khẩu demo khi tích hợp đăng nhập.

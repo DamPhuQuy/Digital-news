@@ -20,20 +20,20 @@ services:
 
   db:
     image: mysql:8.4.13
+    # Keep the schema's collation when the image creates news_db before loading schema.sql.
+    command: ["--collation-server=utf8mb4_unicode_ci"]
     environment:
       MYSQL_ROOT_HOST: localhost
       MYSQL_ROOT_PASSWORD: ${NEWS_DOCKER_ROOT_PASSWORD:?Set NEWS_DOCKER_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: news_db
       MYSQL_USER: news_app
       MYSQL_PASSWORD: ${NEWS_DOCKER_DB_PASSWORD:?Set NEWS_DOCKER_DB_PASSWORD in .env}
-      # schema.sql creates news_db with its own collation. Omitting
-      # MYSQL_DATABASE also avoids the image's automatic schema-wide grants.
     ports:
       - "127.0.0.1:${NEWS_MYSQL_PORT:-3308}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
-      - ./sql/docker-grants.sql:/docker-entrypoint-initdb.d/03-grants.sql:ro
     healthcheck:
       # TCP becomes available after the image's socket-only initialization.
       test:
