@@ -16,12 +16,12 @@ Mỗi người viết Servlet, BO, DAO và JSP cho phần mình. Mỗi đầu vi
 
 ### TV1 · Đọc báo và chuyên mục
 
-- [ ] **A1 — Khởi tạo ứng dụng.** Tạo Maven WAR, cấu hình Servlet, JSTL, MySQL Connector/J, UTF-8, DBConnection.getConnection() và trang mặc định /home. Ghi cách chạy Tomcat, nhập SQL, đặt thông tin DB trong README. Kiểm tra bằng một truy vấn đơn giản.
-- [ ] **A2 — Chuyên mục dùng chung.** Viết Category, CategoryDAO, CategoryBO. Bàn giao CategoryBO.findAll() trả List<Category> cho TV2. Làm header, footer, CSS và menu chuyên mục. Dùng context path cho link và form.
-- [ ] **A3 — Trang chủ.** Hiển thị ảnh nếu có, tiêu đề, tóm tắt và ngày đăng. Chỉ lấy PUBLISHED, sắp xếp published_at DESC, id DESC. Có thể dùng bài đầu làm tin nổi bật mà không thêm cột dữ liệu.
-- [ ] **A4 — Lọc, tìm và phân trang.** Dùng lại trang chủ. Tìm theo tiêu đề, kết hợp chuyên mục, 10 bài/trang. Giữ q và categoryId khi chuyển trang. Hiển thị thông báo khi rỗng. Dùng cùng điều kiện cho truy vấn đếm và truy vấn lấy danh sách.
-- [ ] **A5 — Chi tiết bài.** JOIN lấy tên tác giả và chuyên mục. Hiển thị nội dung giữ xuống dòng. Trả 404 khi bài không tồn tại hoặc chưa xuất bản, kể cả khi nhập trực tiếp ID.
-- [ ] **A6 — Quản lý chuyên mục.** Admin thêm, đổi tên và xóa chuyên mục trống trên một trang. Báo lỗi nếu tên trống, trùng hoặc chuyên mục còn bài. Không xóa dây chuyền bài báo.
+- [x] **A1 — Khởi tạo ứng dụng.** Tạo Maven WAR, cấu hình Servlet, JSTL, MySQL Connector/J, UTF-8, DBConnection.getConnection() và trang mặc định /home. Ghi cách chạy Tomcat, nhập SQL, đặt thông tin DB trong README. Kiểm tra bằng một truy vấn đơn giản.
+- [x] **A2 — Chuyên mục dùng chung.** Viết Category, CategoryDAO, CategoryBO. Bàn giao CategoryBO.findAll() trả List<Category> cho TV2. Làm header, footer, CSS và menu chuyên mục. Dùng context path cho link và form.
+- [x] **A3 — Trang chủ.** Hiển thị ảnh nếu có, tiêu đề, tóm tắt và ngày đăng. Chỉ lấy PUBLISHED, sắp xếp published_at DESC, id DESC. Có thể dùng bài đầu làm tin nổi bật mà không thêm cột dữ liệu.
+- [x] **A4 — Lọc, tìm và phân trang.** Dùng lại trang chủ. Tìm theo tiêu đề, kết hợp chuyên mục, 10 bài/trang. Giữ q và categoryId khi chuyển trang. Hiển thị thông báo khi rỗng. Dùng cùng điều kiện cho truy vấn đếm và truy vấn lấy danh sách.
+- [x] **A5 — Chi tiết bài.** JOIN lấy tên tác giả và chuyên mục. Hiển thị nội dung giữ xuống dòng. Trả 404 khi bài không tồn tại hoặc chưa xuất bản, kể cả khi nhập trực tiếp ID.
+- [x] **A6 — Quản lý chuyên mục.** Admin thêm, đổi tên và xóa chuyên mục trống trên một trang. Báo lỗi nếu tên trống, trùng hoặc chuyên mục còn bài. Không xóa dây chuyền bài báo.
 
 **File chính** · HomeServlet, ArticleDetailServlet, CategoryServlet, PublicArticleBO/DAO, CategoryBO/DAO, Category.java, public/home.jsp, public/detail.jsp, admin/categories.jsp, common/header.jsp, common/footer.jsp, assets/style.css.
 
@@ -38,11 +38,13 @@ Mỗi người viết Servlet, BO, DAO và JSP cho phần mình. Mỗi đầu vi
 
 ### TV3 · Tài khoản và biên tập
 
-- [ ] **C1 — Đăng nhập và đăng xuất.** Viết User, UserDAO, AuthBO. Tìm tài khoản theo email, kiểm tra mật khẩu bằng thư viện BCrypt. Thống nhất hash mẫu với TV2. Đổi session ID khi đăng nhập thành công, lưu currentUser gồm id, displayName, role. Đăng xuất hủy session.
-- [ ] **C2 — Phân quyền.** AuthFilter bảo vệ /reporter/* và /admin/*. Chưa đăng nhập thì chuyển về /login, sai vai trò trả 403. Sau đăng nhập chuyển tới danh sách bài tương ứng. Kiểm tra cả GET lẫn POST. Bàn giao cách gắn token CSRF vào form và kiểm tra token khi nhận POST.
-- [ ] **C3 — Danh sách duyệt.** Mặc định liệt kê PENDING, cho chuyển sang danh sách PUBLISHED để gỡ bài. Hiện tiêu đề, tác giả và chuyên mục.
-- [ ] **C4 — Xem trước và duyệt.** Cho admin đọc toàn bài trước khi quyết định. Duyệt PENDING thành PUBLISHED và ghi published_at. Trả PENDING thành REJECTED phải có lý do. Kiểm tra phóng viên đọc được lý do.
-- [ ] **C5 — Gỡ bài.** Chuyển PUBLISHED về REJECTED, yêu cầu lý do và đặt published_at về NULL. Kiểm tra bài biến mất khỏi trang chủ, tìm kiếm và URL chi tiết. Khi duyệt lại, ghi thời điểm đăng mới.
+- [x] **C1 — Đăng nhập và đăng xuất.** Viết User, UserDAO, AuthBO. Tìm tài khoản theo email, kiểm tra mật khẩu bằng thư viện BCrypt. Thống nhất hash mẫu với TV2. Đổi session ID khi đăng nhập thành công, lưu currentUser gồm id, displayName, role. Đăng xuất hủy session.
+- [x] **C2 — Phân quyền.** AuthFilter bảo vệ /reporter/* và /admin/*. Chưa đăng nhập thì chuyển về /login, sai vai trò trả 403. Sau đăng nhập chuyển tới danh sách bài tương ứng. Kiểm tra cả GET lẫn POST. Bàn giao cách gắn token CSRF vào form và kiểm tra token khi nhận POST.
+- [x] **C3 — Danh sách duyệt.** Mặc định liệt kê PENDING, cho chuyển sang danh sách PUBLISHED để gỡ bài. Hiện tiêu đề, tác giả và chuyên mục.
+- [x] **C4 — Xem trước và duyệt.** Cho admin đọc toàn bài trước khi quyết định. Duyệt PENDING thành PUBLISHED và ghi published_at. Trả PENDING thành REJECTED phải có lý do. Kiểm tra phóng viên đọc được lý do.
+- [x] **C5 — Gỡ bài.** Chuyển PUBLISHED về REJECTED, yêu cầu lý do và đặt published_at về NULL. Kiểm tra bài biến mất khỏi trang chủ, tìm kiếm và URL chi tiết. Khi duyệt lại, ghi thời điểm đăng mới.
+
+TV3 đã kiểm tra lý do trả và gỡ bài được lưu trong `articles.rejection_reason`. Kiểm tra hiển thị lý do và gửi lại từ màn hình phóng viên khi tích hợp phần TV2.
 
 **File chính** · LoginServlet, LogoutServlet, AuthFilter, ReviewServlet, AuthBO, UserDAO, ReviewBO, ReviewDAO, User.java, auth/login.jsp, admin/reviews.jsp, admin/preview.jsp.
 
@@ -148,13 +150,13 @@ Buổi đầu chốt tên trường, API dùng chung và merge phần khung sớ
 
 ## 6. Checklist nghiệm thu chung
 
-- [ ] Khách xem được tin mới, lọc và tìm tiếng Việt. Chuyển trang vẫn giữ bộ lọc.
+- [x] Khách xem được tin mới, lọc và tìm tiếng Việt. Chuyển trang vẫn giữ bộ lọc.
 - [ ] Phóng viên A tạo nháp và gửi. Khách không xem được qua ID. Phóng viên B không sửa, xóa hoặc gửi được bài của A.
 - [ ] Admin trả bài. A nhìn thấy lý do, sửa và gửi lại. Admin duyệt. Bài xuất hiện đúng chuyên mục, có tên tác giả và thời gian đăng.
 - [ ] Admin gỡ bài. Link cũ trả 404. A sửa và gửi lại được.
 - [ ] Không xóa được chuyên mục có bài. Đổi tên chuyên mục được phản ánh ở trang đọc và form soạn bài.
-- [ ] Đăng xuất rồi mở URL nội bộ phải đăng nhập lại. Phóng viên gửi POST duyệt bài bị từ chối.
+- [x] Đăng xuất rồi mở URL nội bộ phải đăng nhập lại. Phóng viên gửi POST duyệt bài bị từ chối.
 - [ ] Tiêu đề chứa ký tự HTML hiển thị như văn bản. Refresh sau khi lưu không tạo bài trùng.
-- [ ] README có phiên bản môi trường, cách tạo DB, cấu hình kết nối, URL mở ứng dụng và tài khoản mẫu chỉ dùng cục bộ.
+- [x] README có phiên bản môi trường, cách tạo DB, cấu hình kết nối, URL mở ứng dụng và tài khoản mẫu chỉ dùng cục bộ.
 
 **Để sau khi hoàn thành** · Đăng ký độc giả, bình luận, tag, lượt xem, bài liên quan, upload ảnh, rich text editor, dashboard và quản lý tài khoản qua giao diện. Nhóm có thể chọn thêm một chức năng nếu đề bài yêu cầu.
