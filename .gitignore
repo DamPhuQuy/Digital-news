@@ -1,3 +1,12 @@
+# Maven build
 /target/
-/.taste-skill/
+
+# IntelliJ IDEA
+/.idea/
+*.iml
+
+# Environment variables
 /.env
+
+# Local tools
+/.taste-skill/  
