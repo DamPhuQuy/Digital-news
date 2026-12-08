@@ -14,8 +14,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks:
-      - news
     restart: unless-stopped
 
   db:
@@ -40,19 +38,13 @@ services:
         - CMD-SHELL
         - >-
           MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP --host=127.0.0.1
-          --ssl-mode=REQUIRED --user=news_app --database=news_db
+          --ssl-mode=REQUIRED --user="$$MYSQL_USER" --database="$$MYSQL_DATABASE"
           --execute='SELECT id FROM categories LIMIT 1' >/dev/null
       interval: 5s
       timeout: 5s
       start_period: 45s
       retries: 20
-    networks:
-      - news
     restart: unless-stopped
-
-networks:
-  news:
-    driver: bridge
 
 volumes:
   mysql-data:
