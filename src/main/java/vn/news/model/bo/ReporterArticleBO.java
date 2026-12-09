@@ -6,7 +6,9 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 import vn.news.model.bean.Article;
+import vn.news.model.bean.ArticleStatus;
 import vn.news.model.dao.ReporterArticleDAO;
+import vn.news.model.dao.ReviewDAO;
 import vn.news.util.DBConnection;
 import vn.news.util.ImageUrl;
 
@@ -14,6 +16,7 @@ public class ReporterArticleBO {
     private static final int MYSQL_MISSING_FOREIGN_KEY = 1452;
     private static final int MAX_CONTENT_BYTES = 65_535;
     private final ReporterArticleDAO articles = new ReporterArticleDAO();
+    private final ReviewDAO reviews = new ReviewDAO();
 
     public List<Article> list(long authorId) throws SQLException {
         try (Connection db = DBConnection.getConnection()) {
@@ -70,6 +73,8 @@ public class ReporterArticleBO {
                 if (!articles.submit(db, authorId, id, article.getStatus())) {
                     throw new StateConflictException();
                 }
+                reviews.insertEvent(db, id, authorId, article.getStatus(),
+                        ArticleStatus.PENDING, null);
                 db.commit();
             } catch (SQLException | RuntimeException ex) {
                 rollback(db, ex);
@@ -114,8 +119,8 @@ public class ReporterArticleBO {
             throw new IllegalArgumentException("Nội dung vượt quá giới hạn 65.535 byte UTF-8.");
         }
         requireLength(imageUrl, 2048, "URL ảnh");
-        if (!imageUrl.isEmpty() && ImageUrl.httpUrlOrNull(imageUrl) == null) {
-            throw new IllegalArgumentException("URL ảnh phải là địa chỉ HTTP hoặc HTTPS hợp lệ.");
+        if (!imageUrl.isEmpty() && ImageUrl.safeUrlOrNull(imageUrl) == null) {
+            throw new IllegalArgumentException("URL ảnh phải là đường dẫn ảnh nội bộ hợp lệ hoặc địa chỉ HTTP/HTTPS.");
         }
 
         article.setTitle(title);

@@ -35,7 +35,7 @@
         <textarea id="reporter-summary" name="summary" rows="3"><c:out value="${article.summary}" /></textarea>
 
         <label for="reporter-image">URL ảnh <span class="meta">(tùy chọn)</span></label>
-        <input id="reporter-image" name="imageUrl" type="url" value="<c:out value='${article.imageUrl}' />">
+        <input id="reporter-image" name="imageUrl" type="text" inputmode="url" value="<c:out value='${article.imageUrl}' />">
 
         <label for="reporter-content">Nội dung</label>
         <textarea id="reporter-content" name="content" rows="12" required><c:out value="${article.content}" /></textarea>

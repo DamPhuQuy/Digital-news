@@ -4,6 +4,7 @@
 <c:set var="pageTitle" value="${article.title}" />
 <c:set var="isPublished" value="${article.status eq 'PUBLISHED'}" />
 <c:url var="backUrl" value="/admin/reviews"><c:param name="status" value="${article.status}" /></c:url>
+<c:url var="historyUrl" value="/admin/history"><c:param name="id" value="${article.id}" /></c:url>
 <c:url var="returnUrl" value="${isPublished ? '/admin/unpublish' : '/admin/reject'}" />
 <%@ include file="../common/header.jsp" %>
 <p><a href="${backUrl}">← ${isPublished ? 'Bài đã đăng' : 'Bài chờ duyệt'}</a></p>
@@ -17,10 +18,11 @@
   </p>
   <c:if test="${not empty article.summary}"><p class="summary"><c:out value="${article.summary}" /></p></c:if>
   <c:if test="${not empty article.imageUrl}">
-    <img src="<c:out value='${article.imageUrl}' />" alt="" referrerpolicy="no-referrer">
+    <c:url var="imageUrl" value="${article.imageUrl}" /><img src="<c:out value='${imageUrl}' />" alt="" referrerpolicy="no-referrer">
   </c:if>
   <div class="article-content"><c:out value="${article.content}" /></div>
 </article>
+<p><a href="${historyUrl}">Lịch sử duyệt bài</a></p>
 <section class="review-actions" aria-labelledby="review-action-heading">
   <h2 id="review-action-heading">Quyết định biên tập</h2>
   <c:if test="${not empty requestScope.error}">

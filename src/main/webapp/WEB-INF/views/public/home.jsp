@@ -23,7 +23,7 @@
     <c:forEach var="story" items="${requestScope.articles}">
         <c:url var="detailUrl" value="/article"><c:param name="id" value="${story.id}" /></c:url>
         <article class="card">
-            <c:if test="${not empty story.imageUrl}"><img loading="lazy" src="<c:out value='${story.imageUrl}' />" alt=""></c:if>
+            <c:if test="${not empty story.imageUrl}"><c:url var="imageUrl" value="${story.imageUrl}" /><img loading="lazy" src="<c:out value='${imageUrl}' />" alt=""></c:if>
             <h2><a href="<c:out value='${detailUrl}' />"><c:out value="${story.title}" /></a></h2>
             <p class="meta"><fmt:formatDate value="${story.publishedAt}" pattern="dd/MM/yyyy HH:mm" /></p>
             <p class="summary"><c:out value="${story.summary}" /></p>

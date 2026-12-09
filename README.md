@@ -66,6 +66,37 @@ Với volume đã có dữ liệu, MySQL giữ nguyên dữ liệu, tài khoản
 
 **Cảnh báo** `docker compose down` giữ dữ liệu. Tùy chọn `--volumes` (hoặc `-v`) xóa volume MySQL của dự án và làm mất dữ liệu trong volume đó.
 
+### Nâng cấp cơ sở dữ liệu đang sử dụng
+
+Sao lưu theo hướng dẫn bên dưới. Chạy migration trên `news_db` bằng tài khoản có quyền tạo bảng và tham chiếu khóa ngoại, trước khi triển khai WAR mới. Với Compose, chạy từ thư mục dự án và nhập mật khẩu root tại lời nhắc.
+
+```sh
+docker compose cp sql/migrations/001_article_review_events.sql db:/tmp/001_article_review_events.sql
+docker compose exec db mysql -uroot -p news_db -e 'SOURCE /tmp/001_article_review_events.sql'
+docker compose up -d --build --wait web
+```
+
+Nếu chạy MySQL trực tiếp, dùng lệnh sau trong Bash. Có thể chạy lại migration. Mỗi bài bắt đầu ghi lịch sử từ lần gửi hoặc quyết định biên tập thành công tiếp theo.
+
+```sh
+mysql --default-character-set=utf8mb4 -u root -p news_db < sql/migrations/001_article_review_events.sql
+```
+
+Với tài khoản ứng dụng được cấp quyền theo từng bảng, thêm quyền sau khi tạo bảng lịch sử (đổi phần host cho đúng tài khoản).
+
+```sql
+GRANT INSERT ON news_db.article_review_events TO 'news_app'@'localhost';
+```
+
+Để **nhập thêm tin mẫu** vào DB phát triển sau khi nâng cấp, dùng bản seed đi kèm phiên bản ứng dụng này. Với Compose, chạy hai lệnh sau.
+
+```sh
+docker compose cp sql/seed.sql db:/tmp/news-samples.sql
+docker compose exec db mysql -uroot -p --default-character-set=utf8mb4 news_db -e 'SOURCE /tmp/news-samples.sql'
+```
+
+Với MySQL cục bộ, chạy `mysql --default-character-set=utf8mb4 -u root -p news_db < sql/seed.sql`. Trên DB cũ, chạy migration lịch sử trước vì seed dùng bảng sự kiện để nhận diện bài đã được biên tập. Nhập dữ liệu mẫu là bước tùy chọn cho môi trường demo.
+
 ### Sao lưu và phục hồi dữ liệu Docker
 
 Nhập mật khẩu `NEWS_DOCKER_ROOT_PASSWORD` tại lời nhắc của MySQL. `mysqldump` tạo bản sao nhất quán cho các bảng InnoDB. Chỉ chép file ra máy host sau khi `mysqldump` thành công và giữ file ở nơi riêng vì file chứa dữ liệu ứng dụng.
@@ -94,11 +125,11 @@ docker compose up -d --wait
 
 ## Chạy trên Tomcat
 
-Dùng JDK 17, Maven 3.9+, Tomcat 10.1 và MySQL 8. Tomcat 9 không chạy được WAR này vì dùng namespace `javax.servlet`.
+Dùng JDK 17, Maven 3.9+, Tomcat 10.1 và MySQL 8.0.19 trở lên (seed dùng cú pháp VALUES ROW). Tomcat 9 không chạy được WAR này vì dùng namespace `javax.servlet`.
 
 Nếu dùng MySQL84 ở cổng `3307`, thêm `--host=127.0.0.1 --port=3307` khi gọi `mysql` và đặt `NEWS_DB_URL=jdbc:mysql://127.0.0.1:3307/news_db` trong `.env`.
 
-1. Từ thư mục dự án, nhập hai file SQL theo thứ tự vào **MySQL cục bộ chưa có bảng của ứng dụng**. Schema tạo database `news_db`. Chỉ nhập seed một lần.
+1. Từ thư mục dự án, nhập hai file SQL theo thứ tự vào **MySQL cục bộ chưa có bảng của ứng dụng**. Schema tạo database `news_db`.
 
    ```sh
    mysql --default-character-set=utf8mb4 -u root -p < sql/schema.sql
@@ -111,6 +142,7 @@ Nếu dùng MySQL84 ở cổng `3307`, thêm `--host=127.0.0.1 --port=3307` khi 
    CREATE USER 'news_app'@'localhost' IDENTIFIED BY 'thay-bang-mat-khau-rieng';
    GRANT SELECT ON news_db.* TO 'news_app'@'localhost';
    GRANT INSERT, UPDATE, DELETE ON news_db.categories TO 'news_app'@'localhost';
+   GRANT INSERT ON news_db.article_review_events TO 'news_app'@'localhost';
    GRANT INSERT, UPDATE, DELETE ON news_db.articles TO 'news_app'@'localhost';
    ```
 
@@ -132,21 +164,57 @@ Nếu dùng MySQL84 ở cổng `3307`, thêm `--host=127.0.0.1 --port=3307` khi 
    "$CATALINA_HOME/bin/catalina.sh" run
    ```
 
-5. Mở [trang chủ](http://localhost:8080/news/). Seed có 12 bài đã đăng. Trang đầu có 10 bài, trang sau có 2. Thử [tìm “cơ sở dữ liệu” trong Công nghệ](http://localhost:8080/news/home?q=c%C6%A1+s%E1%BB%9F+d%E1%BB%AF+li%E1%BB%87u&categoryId=1). Bài nháp [`/news/article?id=13`](http://localhost:8080/news/article?id=13) phải trả 404.
+5. Mở [trang chủ](http://localhost:8080/news/). Thử chuyển sang trang 2, lọc theo chuyên mục và tìm một phần tiêu đề đang hiển thị. Chỉ bài đã xuất bản mở được qua URL công khai.
 
 ## Tài khoản demo và kiểm tra duyệt bài
 
-Mở [trang đăng nhập](http://localhost:8080/news/login). Các mật khẩu dưới đây khớp với hash BCrypt trong `sql/seed.sql` và chỉ dùng cho cơ sở dữ liệu demo cục bộ. Nếu đã nhập seed cũ, hãy dùng một cơ sở dữ liệu demo mới được tạo từ schema và seed hiện tại để thử các tài khoản này.
+Trên DB mới, seed tạo 24 bài thuộc 8 chuyên mục. Độc giả đọc được 18 bài, chia thành hai trang 10 và 8 bài. Sáu tin mới gồm hai bài giáo dục, một bài văn hóa, một bài kinh tế và hai bài thể thao, với nguồn chính từ Bộ GDĐT, UNESCO, Nhóm Ngân hàng Thế giới, FIFA và AFC. Mười hai tin khoa học dùng nguồn NASA. Mỗi tin công khai có 4–5 đoạn và 407–430 đơn vị tách bằng khoảng trắng trong thân bài, tính riêng với tiêu đề, tóm tắt, nguồn và credit. Mỗi phóng viên có thêm một bản nháp, một bài chờ duyệt và một bài cần sửa. Năm ảnh nội bộ minh họa sáu bài. [Nguồn, ngày sự kiện và quyền sử dụng từng ảnh](docs/SOURCES.md)
+
+Seed dùng ID cố định. Trước khi gán bài, seed đối chiếu ID, email, tên hiển thị, vai trò và hash mật khẩu của phóng viên mẫu. Nếu tài khoản đã đổi mật khẩu hoặc thuộc về người khác, các bài phụ thuộc được bỏ qua. Khi trùng ID bài, chỉ 12 tin công khai của ấn bản trước có thể được cập nhật. Điều kiện gồm đúng tác giả và chuyên mục, vẫn đang đăng, ngày tạo bằng ngày đăng, lý do trả trống, chưa có sự kiện duyệt và mã SHA-256 của tiêu đề, tóm tắt, nội dung, URL ảnh khớp bản cũ. Bài đã sửa hoặc ID do bài khác sử dụng được giữ nguyên. Seed giữ nguyên thời điểm đăng của tin cũ. Tin mới dùng thời điểm nhập ở DB địa phương. Ngày sự kiện thực có trong thân bài.
+
+Mở [trang đăng nhập](http://localhost:8080/news/login). Các mật khẩu dưới đây khớp với hash BCrypt trong `sql/seed.sql` và chỉ dùng cho cơ sở dữ liệu demo cục bộ.
 
 | Email | Mật khẩu demo | Vai trò |
 |---|---|---|
-| `admin@news.test` | `NewsAdmin2026!` | ADMIN |
-| `reporter1@news.test` | `NewsReporter1!` | REPORTER |
-| `reporter2@news.test` | `NewsReporter2!` | REPORTER |
+| `demo.admin@news.test` | `NewsAdmin2026!` | ADMIN |
+| `demo.reporter1@news.test` | `NewsReporter1!` | REPORTER |
+| `demo.reporter2@news.test` | `NewsReporter2!` | REPORTER |
 
 1. Đăng nhập bằng tài khoản admin. Ở **Chờ duyệt**, mở một bài để xem toàn văn. Thử **Trả bài** với lý do ở một bài và **Duyệt và đăng** ở bài còn lại.
 2. Mở **Bài đã đăng**, xem lại bài vừa duyệt rồi **Gỡ bài** với lý do. Bài biến mất khỏi trang chủ và kết quả tìm kiếm. URL chi tiết cũ trả HTTP 404.
 3. Đăng xuất rồi mở lại `/admin/reviews`. Ứng dụng chuyển về trang đăng nhập. Tài khoản phóng viên truy cập URL admin sẽ nhận HTTP 403.
+
+4. Mở **Lịch sử** từ danh sách bài của phóng viên hoặc màn hình duyệt của quản trị. Với bài đã trả hoặc gỡ, quản trị mở **Bài cần sửa** rồi chọn tiêu đề. Mỗi lần gửi, gửi lại, duyệt, trả hoặc gỡ bài thành công thêm một dòng gồm người thao tác, thời điểm, trạng thái trước và sau. Dòng trả và gỡ giữ cả lý do. Trong hai bản demo kiểm thử, MySQL và Tomcat cùng dùng UTC. Bài cũ có thể có lịch sử trống. Nếu tác giả xóa một bài ở trạng thái cho phép, các sự kiện của bài cũng được xóa.
+
+## Kiểm thử
+
+`mvn test` chạy các kiểm thử không cần MySQL. Để kiểm tra giao dịch và phân quyền, dùng một MySQL riêng đã nạp schema và seed mới, đặt `NEWS_DB_URL`, `NEWS_DB_USER` và `NEWS_DB_PASSWORD` trỏ tới DB thử nghiệm, rồi chạy lệnh sau.
+
+```sh
+NEWS_REPORTER_IT=true NEWS_SEED_IT=true mvn clean verify
+```
+
+Ngày 09/12/2026, bộ kiểm thử chạy trên MySQL 8.4.13 với cả DB mới và DB nâng cấp từ commit `49129ef`. Tomcat 10.1.62 chạy WAR dưới `/news`.
+
+| Phép thử | Kết quả quan sát |
+|---|---|
+| Migration trên DB cũ, chạy hai lần | 4 tài khoản, 3 chuyên mục, 19 bài giữ nguyên từng trường. Bảng sự kiện rỗng, cùng DDL với bản cài mới. |
+| Nhập bộ mẫu | DB trống nhận 24 bài, 0 sự kiện. DB đã nhập ấn bản trước cập nhật đúng 12 tin và thêm 6 tin. Cả hai demo đang chạy có cùng kết quả nâng cấp. Lượt nhập thứ hai giữ nguyên tất cả các dòng. |
+| Bảo vệ thay đổi của người dùng | DB thử có 10 tin bị sửa theo các cách khác nhau và 1 ID mới đã có người dùng. Seed giữ nguyên 11 dòng này và 6 bài nghiệp vụ, chỉ cập nhật 2 tin còn nguyên và thêm 5 tin. Lịch sử và tài khoản được đối chiếu từng trường. |
+| Ảnh và nguồn | 18/18 URL nguồn chính trả HTTP 200. Bốn JPEG và một PNG trả HTTP 200 ở `/news/assets/news/`, giải mã được và khớp từng byte với tệp trong ứng dụng. URL ảnh HTTPS bên ngoài giữ nguyên ở trang xem trước và trang công khai. |
+| Gửi → trả → gửi lại → duyệt → gỡ | 5 sự kiện đúng thứ tự, người thao tác lấy từ phiên dù POST truyền ID khác. Khách đọc được bài sau khi duyệt (200), sau khi gỡ nhận 404. |
+| Quyền đọc lịch sử | Khách được chuyển tới đăng nhập (302), sai vai trò nhận 403, phóng viên khác nhận 404, tác giả và quản trị nhận 200. |
+| Gửi/duyệt lặp, thiếu lý do, thiếu CSRF | Lần lặp trả 409, thiếu lý do trả 400, thiếu CSRF trả 403. Hai phiên admin duyệt đồng thời trả 302 và 409, chỉ một sự kiện duyệt được ghi. |
+| Lỗi ghi lịch sử trên MySQL | Thu quyền INSERT trong DB kiểm thử làm gửi bài trả 500. Bài vẫn là DRAFT, có 0 sự kiện. Cấp lại quyền và gửi thành công tạo đúng 1 dòng. Lỗi khóa ngoại phía duyệt hoàn tác cả trạng thái và thời điểm đăng. |
+| `NEWS_REPORTER_IT=true NEWS_SEED_IT=true mvn clean verify` | 34 ca đạt trên mỗi bản DB, gồm 6 ca dùng MySQL. Không có lỗi hay ca bỏ qua. WAR đóng gói thành công. |
+
+### Tiếng Việt và màn hình hẹp
+
+Firefox 162 trên Linux được kiểm tra ở 1280, 375 và 320 px trên 10 màn hình công khai, phóng viên và quản trị. Cả 30 lượt đo có `scrollWidth` bằng chiều rộng viewport. Thêm 12 lượt thử với tiêu đề, nhãn chuyên mục hoặc URL dài trên hai cỡ hẹp đều đạt. Ảnh và trường nhập co theo vùng chứa. [Ảnh chụp ba màn hình](docs/kiem-tra-responsive.png) · [Số đo theo trang và kích thước](docs/kiem-tra-trinh-duyet.json)
+
+Masthead và footer đã hiển thị đúng trước khi sửa nhờ cấu hình nhóm JSP trong `web.xml`. Hai file include hiện cũng khai báo `pageEncoding="UTF-8"`. Tomcat trả HTML UTF-8, Java 17 dùng UTF-8 và MySQL lưu dữ liệu bằng `utf8mb4`. Georgia cài trên máy kiểm thử chỉ có 54/146 ký tự trong bộ nguyên âm có dấu và Đ/đ. Giao diện ưu tiên Liberation Serif cho tiêu đề và thân bài báo. Liberation Serif và Liberation Sans đều có đủ 146/146 ký tự. Đã đối chiếu dấu từ DB đến DOM và ảnh chụp. Giới hạn 300 đơn vị chỉ dùng khi kiểm tra bộ tin mẫu công khai. Phóng viên vẫn có thể lưu bản nháp ngắn.
+
+Hai demo kiểm chứng trên máy phát triển dùng các cổng cục bộ riêng. [Bản khởi tạo mới](http://127.0.0.1:32770/news/) · [Bản nâng cấp](http://127.0.0.1:32771/news/) · [Báo cáo Word](docs/Baocao_Bao_dien_tu.docx)
 
 ## Bàn giao tích hợp
 
