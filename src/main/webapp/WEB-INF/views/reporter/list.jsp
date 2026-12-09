@@ -28,6 +28,8 @@
                 <span class="reporter-status status-${article.status}"><c:out value="${article.status.label}" /></span>
             </div>
             <h2><c:out value="${article.title}" /></h2>
+            <c:url var="historyUrl" value="/reporter/history"><c:param name="id" value="${article.id}" /></c:url>
+            <p><a href="${historyUrl}">Lịch sử bài viết</a></p>
             <c:if test="${not empty article.summary}"><p class="summary"><c:out value="${article.summary}" /></p></c:if>
             <c:if test="${not empty article.rejectionReason}">
                 <p class="reporter-reason"><strong>Lý do trả bài</strong> · <c:out value="${article.rejectionReason}" /></p>

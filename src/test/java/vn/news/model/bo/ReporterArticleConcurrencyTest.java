@@ -19,6 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,8 +32,21 @@ import vn.news.util.DBConnection;
 // Run against a disposable MySQL instance initialized with schema.sql and seed.sql.
 @EnabledIfEnvironmentVariable(named = "NEWS_REPORTER_IT", matches = "true")
 class ReporterArticleConcurrencyTest {
-    private static final long REPORTER = 2;
+    private long reporterId;
+    private long categoryId;
     private final ReporterArticleBO articles = new ReporterArticleBO();
+
+    @BeforeEach
+    void loadFixtureIds() throws SQLException {
+        try (Connection db = DBConnection.getConnection(); Statement stmt = db.createStatement();
+             ResultSet row = stmt.executeQuery("SELECT MIN(id), (SELECT MIN(id) FROM categories) "
+                     + "FROM users WHERE role = 'REPORTER'")) {
+            assertTrue(row.next());
+            reporterId = row.getLong(1);
+            categoryId = row.getLong(2);
+            assertTrue(reporterId > 0 && categoryId > 0);
+        }
+    }
 
     @ParameterizedTest
     @EnumSource(value = ArticleStatus.class, names = {"DRAFT", "REJECTED"})
@@ -40,7 +54,7 @@ class ReporterArticleConcurrencyTest {
         String reason = status == ArticleStatus.REJECTED ? "Bổ sung nguồn." : null;
         Article unchanged = insert(status, reason);
         try {
-            articles.save(REPORTER, unchanged);
+            articles.save(reporterId, unchanged);
             assertRow(unchanged, status, reason);
         } finally {
             deleteFixture(unchanged.getId());
@@ -61,7 +75,7 @@ class ReporterArticleConcurrencyTest {
             CountDownLatch started = new CountDownLatch(1);
             Future<?> save = executor.submit(() -> {
                 started.countDown();
-                articles.save(REPORTER, unchanged);
+                articles.save(reporterId, unchanged);
                 return null;
             });
             try {
@@ -80,9 +94,9 @@ class ReporterArticleConcurrencyTest {
         }
     }
 
-    private static Article insert(ArticleStatus status, String reason) throws SQLException {
+    private Article insert(ArticleStatus status, String reason) throws SQLException {
         Article article = new Article();
-        article.setCategoryId(1);
+        article.setCategoryId(categoryId);
         article.setTitle("Reporter integration " + UUID.randomUUID());
         article.setSummary("");
         article.setContent("Nội dung giữ nguyên.");
@@ -90,7 +104,7 @@ class ReporterArticleConcurrencyTest {
                 + "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection db = DBConnection.getConnection();
              PreparedStatement stmt = db.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setLong(1, REPORTER);
+            stmt.setLong(1, reporterId);
             stmt.setLong(2, article.getCategoryId());
             stmt.setString(3, article.getTitle());
             stmt.setString(4, article.getContent());
@@ -120,11 +134,11 @@ class ReporterArticleConcurrencyTest {
         }
     }
 
-    private static void deleteFixture(long id) throws SQLException {
+    private void deleteFixture(long id) throws SQLException {
         try (Connection db = DBConnection.getConnection();
              PreparedStatement stmt = db.prepareStatement("DELETE FROM articles WHERE id = ? AND author_id = ?")) {
             stmt.setLong(1, id);
-            stmt.setLong(2, REPORTER);
+            stmt.setLong(2, reporterId);
             stmt.executeUpdate();
         }
     }

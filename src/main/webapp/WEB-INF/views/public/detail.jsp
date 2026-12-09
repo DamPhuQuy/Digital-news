@@ -7,7 +7,7 @@
     <h1><c:out value="${article.title}" /></h1>
     <p class="meta"><c:out value="${article.categoryName}" /> · <c:out value="${article.authorName}" /> · <fmt:formatDate value="${article.publishedAt}" pattern="dd/MM/yyyy HH:mm" /></p>
     <c:if test="${not empty article.summary}"><p class="summary"><c:out value="${article.summary}" /></p></c:if>
-    <c:if test="${not empty article.imageUrl}"><img src="<c:out value='${article.imageUrl}' />" alt=""></c:if>
+    <c:if test="${not empty article.imageUrl}"><c:url var="imageUrl" value="${article.imageUrl}" /><img src="<c:out value='${imageUrl}' />" alt=""></c:if>
     <div class="article-content"><c:out value="${article.content}" /></div>
 </article>
 <%@ include file="../common/footer.jsp" %>

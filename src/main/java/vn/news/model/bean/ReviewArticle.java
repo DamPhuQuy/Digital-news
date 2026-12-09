@@ -32,7 +32,7 @@ public class ReviewArticle {
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
     public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String value) { this.imageUrl = ImageUrl.httpUrlOrNull(value); }
+    public void setImageUrl(String value) { this.imageUrl = ImageUrl.safeUrlOrNull(value); }
     public Date getPublishedAt() { return publishedAt; }
     public void setPublishedAt(Date publishedAt) { this.publishedAt = publishedAt; }
 }

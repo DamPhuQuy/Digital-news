@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import vn.news.model.bean.ReviewArticle;
+import vn.news.model.bean.User;
 import vn.news.model.bo.CategoryBO;
 import vn.news.model.bo.ReviewBO;
 
@@ -48,14 +49,15 @@ public class ReviewServlet extends HttpServlet {
         }
 
         String reason = req.getParameter("reason");
+        User actor = (User) req.getSession(false).getAttribute("currentUser");
         boolean unpublish = "/admin/unpublish".equals(path);
         try {
             boolean changed;
             try {
                 changed = switch (path) {
-                    case "/admin/publish" -> reviews.publish(id);
-                    case "/admin/reject" -> reviews.reject(id, reason);
-                    case "/admin/unpublish" -> reviews.unpublish(id, reason);
+                    case "/admin/publish" -> reviews.publish(id, actor);
+                    case "/admin/reject" -> reviews.reject(id, reason, actor);
+                    case "/admin/unpublish" -> reviews.unpublish(id, reason, actor);
                     default -> throw new IllegalStateException("Unexpected review path");
                 };
             } catch (IllegalArgumentException ex) {

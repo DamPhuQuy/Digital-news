@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="vi">
@@ -5,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><c:out value="${pageTitle}" default="Báo điện tử"/></title>
-  <link rel="stylesheet" href="<c:url value='/assets/style.css'/>" >
+  <link rel="stylesheet" href="<c:url value='/assets/style.css?v=vi-serif-1'/>">
 </head>
 <body>
 <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>

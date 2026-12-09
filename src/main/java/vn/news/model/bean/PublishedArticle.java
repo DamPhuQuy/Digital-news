@@ -30,6 +30,6 @@ public class PublishedArticle {
     public String getImageUrl() { return imageUrl; }
 
     public void setImageUrl(String value) {
-        imageUrl = ImageUrl.httpUrlOrNull(value);
+        imageUrl = ImageUrl.safeUrlOrNull(value);
     }
 }

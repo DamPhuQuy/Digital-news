@@ -80,11 +80,22 @@ class ReporterArticleBOTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/anh.png", "https:/anh.png", "file:///anh.png", "https://user@example.test/a",
-            "https://example.test:70000/a"})
+            "https://example.test:70000/a", "//example.test/a.jpg", "/assets/news/../a.jpg",
+            "/assets/news/%2e%2e/a.jpg", "/assets/news/sub/a.jpg", "/assets/news/a.svg",
+            "/assets/news/a.jpg?url=https://example.test"})
     void rejectsInvalidImageUrls(String value) {
         Article article = validArticle();
         article.setImageUrl(value);
         assertThrows(IllegalArgumentException.class, () -> ReporterArticleBO.validateFields(article));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/assets/news/sample-1.jpg", "/assets/news/example.png", "/assets/news/item.webp"})
+    void acceptsPackagedImages(String path) {
+        Article article = validArticle();
+        article.setImageUrl(path);
+        ReporterArticleBO.validateFields(article);
+        assertEquals(path, article.getImageUrl());
     }
 
     @Test
