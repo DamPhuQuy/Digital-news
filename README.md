@@ -4,7 +4,7 @@ Khách có thể đọc báo, tìm theo tiêu đề và lọc chuyên mục mà 
 
 ## Chạy trên Tomcat
 
-Dùng JDK 17, Maven 3.9+, Tomcat 10.1 và MySQL 8.0.19 trở lên (script SQL dùng cú pháp VALUES ROW). Tomcat 9 không chạy được WAR này vì dùng namespace `javax.servlet`.
+Dùng JDK 17, Maven 3.9+, Tomcat 9 (hoặc Tomcat 8.5) và MySQL 8.0 trở lên. Không dùng Tomcat 10+ vì mã nguồn sử dụng namespace `javax.servlet`.
 
 Nếu dùng MySQL84 ở cổng `3307`, thêm `--host=127.0.0.1 --port=3307` khi gọi `mysql` và đặt `NEWS_DB_URL=jdbc:mysql://127.0.0.1:3307/news_db` trong `.env`.
 
@@ -66,7 +66,7 @@ Mở [trang đăng nhập](http://localhost:8080/news/login). Các mật khẩu 
 
 ## Kiểm tra chạy thử và hiển thị
 
-Đóng gói lại `target/news.war` bằng `mvn clean package`, triển khai lên Tomcat và chạy qua các bước ở mục **Tài khoản demo và kiểm tra duyệt bài** để kiểm chứng các luồng đọc tin, đăng nhập, soạn bài, duyệt bài, trả bài, gỡ bài và xem lịch sử.
+Đóng gói lại `target/news.war` bằng `mvn clean package`, triển khai lên Tomcat 9 (hoặc 8.5) và chạy qua các bước ở mục **Tài khoản demo và kiểm tra duyệt bài** để kiểm chứng các luồng đọc tin, đăng nhập, soạn bài, duyệt bài, trả bài, gỡ bài và xem lịch sử.
 
 Firefox 162 trên Linux được kiểm tra ở 1280, 375 và 320 px trên 10 màn hình công khai, phóng viên và quản trị. Cả 30 lượt đo có `scrollWidth` bằng chiều rộng viewport. Thêm 12 lượt thử với tiêu đề, nhãn chuyên mục hoặc URL dài trên hai cỡ hẹp đều đạt. Ảnh và trường nhập co theo vùng chứa. [Ảnh chụp ba màn hình](docs/kiem-tra-responsive.png) · [Số đo theo trang và kích thước](docs/kiem-tra-trinh-duyet.json)
 

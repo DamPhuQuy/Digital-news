@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="pageTitle" value="Quản lý chuyên mục · Báo điện tử" />
 <%@ include file="../common/header.jsp" %>
 <c:url var="categorySaveUrl" value="/admin/categories/save" />
